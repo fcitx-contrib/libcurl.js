@@ -40,7 +40,8 @@ jobs:
         run: |
           . emsdk/emsdk_env.sh
           emcmake cmake -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release
+            -DBUILD_TESTING=ON \
+            -DCMAKE_BUILD_TYPE=Debug # Enable sanitizers
           cmake --build build
           DESTDIR=$(pwd)/dist cmake --install build
           cd dist && find .

@@ -20,7 +20,8 @@ void process_result(emscripten_fetch_t *fetch) {
 
   handle->info.httpcode = fetch->status;
   if (fetch->status == 200) {
-    handle->set.fwrite_func(fetch->data, fetch->numBytes, 1, handle->set.out);
+    handle->set.fwrite_func((char *)fetch->data, fetch->numBytes, 1,
+                            handle->set.out);
   }
   add_handle(multi->handles, handle);
 
