@@ -9,36 +9,32 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7.2.0
         with:
-          repository: emscripten-core/emsdk
-          path: emsdk
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24.x
+          node-version: '26.15'
 
       - name: Install node dependencies
         run: |
-          npm i -g pnpm
+          npm i -g pnpm@12.31.0
           pnpm i
 
       - name: Lint
         run: ./scripts/lint.sh
 
-      - name: Install emsdk
-        working-directory: emsdk
-        run: |
-          ./emsdk install latest
-          ./emsdk activate latest
+      - name: Get Emscripten version
+        run: echo "EMSCRIPTEN_VERSION=$(cat .emscripten-version)" >> "$GITHUB_ENV"
+
+      - name: Setup emsdk
+        uses: emscripten-core/setup-emsdk@v16
+        with:
+          version: ${{ env.EMSCRIPTEN_VERSION }}
 
       - name: Build
         run: |
-          . emsdk/emsdk_env.sh
           emcmake cmake -B build -G Ninja \
             -DCMAKE_INSTALL_PREFIX=/usr \
             -DBUILD_TESTING=ON \
@@ -49,10 +45,9 @@ jobs:
 
       - name: Run tests
         run: |
-          npx playwright install
-          npx playwright install-deps
+          pnpm exec playwright install --with-deps
           pnpm run test
 
       - name: Setup tmate session
         if: ${{ failure() }}
-        uses: mxschmitt/action-tmate@v3
+        uses: mxschmitt/action-tmate@v3.24
