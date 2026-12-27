@@ -1,5 +1,6 @@
 #include "util.h"
 #include "urldata.h"
+#include <stdlib.h>
 #include <unordered_set>
 
 extern "C" {
